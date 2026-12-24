@@ -3,7 +3,7 @@ USE smart_wallet;
 CREATE table users(
     id INT AUTO_INCREMENT PRIMARY KEY ,
     full_name VARCHAR(100) NOT null,
-    email VARCHAR(150) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL
 );
 

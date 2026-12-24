@@ -1,72 +1,97 @@
 <?php
+session_start();
 require_once __DIR__ . '/config/connexion.php';
-// session_start();
-$message ='';
-if($_SERVER['REQUEST_METHOD']==='POST'){
-    $fullname = $_POST['full_name'];
-    $email = $_POST['email'];
-    $password = $_POST['password'];
-     $hach_password = password_hash($password,PASSWORD_DEFAULT);
-    $sql = "INSERT INTO users(full_name, email, password)
-            VALUES(:fullname,:email,:password)
-    ";
-    $stm = $pdo->prepare($sql);
-    $stm ->execute([
-        ':fullname'=>$fullname,
-        ':email'=>$email,
-        ':password'=> $hach_password,
+$errour = [];
+$message = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $fullname = trim($_POST['full_name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $password = trim($_POST['password'] ?? '');
 
-    ]);
-    $message = 'insecriptions est succes';
+    if ($fullname === '') {
 
-    
-}else{
-    $message = 'inscription est failed';
+
+        $errour[] = 'LE nom est obligatoire.';
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errour[] = 'Email est invalide';
+    }
+    if (strlen($password) < 8) {
+        $errour[] = '8 caractéres minimun sur le mot de pass';
+    }
+
+    if (!$errour) {
+        $verif = $pdo->prepare('SELECT id from users where email = :email');
+        $verif->execute([':email' => $email]);
+        if ($verif->fetch()) {
+            $errour []= 'cet email est déja utilisé';
+        } else {
+
+            $hach_password = password_hash($password, PASSWORD_DEFAULT);
+
+            $sql = "INSERT INTO users(full_name, email, password)
+                    VALUES(:fullname,:email,:password)
+            ";
+            $stm = $pdo->prepare($sql);
+            $stm->execute([
+                ':fullname' => $fullname,
+                ':email' => $email,
+                ':password' => $hach_password,
+
+            ]);
+            header('location: login.php');
+
+            exit();
+        }
+    }
 }
-
 ?>
 
 
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <title>Register - Smart Wallet</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
+
 <body>
 
-<div class="container">
+    <div class="container flex flex-col justfiy-center items-center">
 
-    <h1>Créer un compte</h1>
+        <h1>Créer un compte</h1>
 
-    
-   
 
-    <form method="POST">
 
-        <label>Nom complet</label>
-        <input type="text" name="full_name" required><br>
 
-        <label>Email</label>
-        <input type="email" name="email" required><br>
+        <form method="POST" class="grid grid-colms-2 gap-4">
 
-        <label>Password</label>
-        <input type="password" name="password" required><br>
+            <label>Nom complet</label>
+            <input class="border-1 border-black w-60" class="border-1 border-black w-60" type="text" name="full_name"><br>
 
-        <button type="submit">S'inscrire</button>
+            <label>Email</label>
+            <input class="border-1 border-black w-60" type="email" name="email"><br>
 
-    </form>
+            <label>mot de passe</label>
+            <input class="border-1 border-black w-60" type="password" name="password"><br>
+            <?php foreach ($errour as $e): ?>
+                <p class="text-red-400"><?= htmlspecialchars($e) ?></p>
+            <?php endforeach; ?>
 
-    <p>Déjà un compte ?
-        <a href="login.php">Se connecter</a>
-    </p>
+            <button class="bg-gray-400 p-2 rounded-lg w-30" type="submit">S'inscrire</button>
 
-</div>
-<?php if ($message): ?>
-    <p><?= htmlspecialchars($message) ?></p>
-<?php endif; ?>
+        </form>
+
+        <p>Déjà un compte ?
+            <a href="login.php" class="bg-gray-400 p-2 rounded-lg">Se connecter</a>
+        </p>
+
+    </div>
+
 
 </body>
+
 </html>
