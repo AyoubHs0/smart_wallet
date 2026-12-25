@@ -1,0 +1,20 @@
+# Variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Fichiers temporaires
+*.log
+*.tmp
+
+# IDE
+.vscode/
+.idea/
+
+# Dependances
+vendor/
+node_modules/
+
+# Systeme
+.DS_Store
+Thumbs.db
