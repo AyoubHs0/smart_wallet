@@ -22,6 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_regenerate_id(true);
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user_nom'] = $user['full_name'];
+        header('location: dashboard.php');
+        exit;
     } else {
         $message = 'Email ou mot de passe incorrect.';
     }
