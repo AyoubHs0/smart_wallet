@@ -43,7 +43,8 @@ $mois_depense = $moins['mois_depense'] ?? 0;
 $sql = 'SELECT transactions.* ,categories.name as category_name from transactions
 left join categories on transactions.category_id = categories.id where transactions.user_id = :user_id 
 ORDER BY transactions.transaction_date DESC,
-transactions.id DESC';
+transactions.id DESC
+limit 10';
 
 $stmt = $pdo -> prepare($sql);
 $stmt -> execute([
@@ -90,7 +91,7 @@ $transactions = $stmt ->fetchAll(PDO::FETCH_ASSOC);
             <!-- Solde -->
             <div class="bg-white p-6 rounded-xl shadow">
                 <h3 class="text-gray-500 text-lg">Solde actuel</h3>
-                <p class="text-3xl font-bold text-blue-600"><?= htmlspecialchars($total_revenu) ?>DH</p>
+                <p class="text-3xl font-bold text-blue-600"><?= number_format($solde,2) ?>DH</p>
             </div>
 
             <!-- Revenus -->
