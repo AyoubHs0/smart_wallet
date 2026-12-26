@@ -7,27 +7,22 @@ services:
       - "8080:80"
     volumes:
       - ./src:/var/www/html
-    environment:
-      DB_HOST: mysql
-      DB_NAME: ${MYSQL_DATABASE}
-      DB_USER: ${MYSQL_USER}
-      DB_PASSWORD: ${MYSQL_PASSWORD}
     depends_on:
       - mysql
-    restart: unless-stopped
 
   mysql:
     image: mysql:8.0
     container_name: smart_wallet_mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: smart_wallet
+      MYSQL_USER: student
+      MYSQL_PASSWORD: student
+    ports:
+      - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./database:/docker-entrypoint-initdb.d:ro
-    restart: unless-stopped
+      - ./database:/docker-entrypoint-initdb.d
 
   phpmyadmin:
     image: phpmyadmin:latest
@@ -36,9 +31,10 @@ services:
       - "8081:80"
     environment:
       PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: root
     depends_on:
       - mysql
-    restart: unless-stopped
 
 volumes:
   mysql_data:

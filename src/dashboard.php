@@ -40,6 +40,17 @@ $moins = $stmt->fetch(PDO::FETCH_ASSOC);
 $mois_revenu = $moins['mois_revenus'] ?? 0;
 $mois_depense = $moins['mois_depense'] ?? 0;
 
+$sql = 'SELECT transactions.* ,categories.name as category_name from transactions
+left join categories on transactions.category_id = categories.id where transactions.user_id = :user_id 
+ORDER BY transactions.transaction_date DESC,
+transactions.id DESC';
+
+$stmt = $pdo -> prepare($sql);
+$stmt -> execute([
+    ':user_id'=> $user_id
+]);
+$transactions = $stmt ->fetchAll(PDO::FETCH_ASSOC);
+
 
 
 
@@ -155,12 +166,49 @@ $mois_depense = $moins['mois_depense'] ?? 0;
                     </thead>
 
                     <tbody>
-                        <tr>
-                            <td colspan="5" class="p-4 text-center text-gray-500">
-                                Aucune transaction
-                            </td>
-                        </tr>
-                    </tbody>
+
+    <?php if (empty($transactions)): ?>
+
+        <tr>
+            <td colspan="5"
+                class="p-4 text-center text-gray-500">
+                Aucune transaction
+            </td>
+        </tr>
+
+    <?php else: ?>
+
+        <?php foreach ($transactions as $transaction): ?>
+
+            <tr class="border-b">
+
+                <td class="p-3">
+                    <?= htmlspecialchars($transaction['description'] ?? '') ?>
+                </td>
+
+                <td class="p-3">
+                    <?= number_format($transaction['amount'], 2) ?> DH
+                </td>
+
+                <td class="p-3">
+                    <?= htmlspecialchars($transaction['type']) ?>
+                </td>
+
+                <td class="p-3">
+                    <?= htmlspecialchars($transaction['category_name'] ?? 'Sans catégorie') ?>
+                </td>
+
+                <td class="p-3">
+                    <?= htmlspecialchars($transaction['transaction_date']) ?>
+                </td>
+
+            </tr>
+
+        <?php endforeach; ?>
+
+    <?php endif; ?>
+
+</tbody>
 
                 </table>
             </div>
