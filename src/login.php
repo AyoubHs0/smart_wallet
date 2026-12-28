@@ -52,6 +52,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <input class="border-1 border-black rounded-lg" type="password" name="password" required></div>
         <p class="text-red-400"><?= htmlspecialchars($message) ?></p>
         <button class="p-4 bg-gray-400 rounded-lg w-40" type="submit">Se connecter</button>
+        <a href="register.php"
+   class="mt-4 p-4 bg-green-500 hover:bg-green-600 text-white rounded-lg text-center w-40">
+    S'inscrire
+</a>
     </form>
 </body>
 </html>

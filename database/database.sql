@@ -9,11 +9,12 @@ CREATE table users(
 
 CREATE TABLE categories (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL UNIQUE,
+    name VARCHAR(100) NOT NULL,
     description TEXT,
     user_id INT NOT NULL,
 
     FOREIGN KEY (user_id) REFERENCES users(id)
+    on delete CASCADE
 );
 
 CREATE TABLE transactions (
@@ -27,4 +28,5 @@ CREATE TABLE transactions (
 
     FOREIGN KEY (category_id) REFERENCES categories(id),
     FOREIGN KEY (user_id) REFERENCES users(id)
+    on delete CASCADE
 );
